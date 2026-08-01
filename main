@@ -1,0 +1,196 @@
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
+local CoreGui = game:GetService("CoreGui")
+local LocalPlayer = Players.LocalPlayer
+
+local MAX_HEIGHT = 35
+
+local toggles = {
+    Secret = false,
+    Legendary = false,
+    Mythic = false
+}
+
+local colors = {
+    Secret = Color3.fromRGB(255, 0, 255),
+    Legendary = Color3.fromRGB(255, 215, 0),
+    Mythic = Color3.fromRGB(0, 255, 247)
+}
+
+local Window = Rayfield:CreateWindow({
+   Name = "KOWAI",
+   Icon = 0, -- Icon in Topbar. Can use Lucide Icons (string) or Roblox Image (number). 0 to use no icon (default).
+   LoadingTitle = "KOWAI Suite",
+   LoadingSubtitle = "by Riitard",
+   ShowText = "Rayfield", -- for mobile users to unhide Rayfield, change if you'd like
+   Theme = "AmberGlow", -- Check https://docs.sirius.menu/rayfield/configuration/themes
+
+   ToggleUIKeybind = "K", -- The keybind to toggle the UI visibility (string like "K" or Enum.KeyCode)
+
+   DisableRayfieldPrompts = false,
+   DisableBuildWarnings = false, -- Prevents Rayfield from emitting warnings when the script has a version mismatch with the interface.
+
+   -- ScriptID = "sid_xxxxxxxxxxxx", -- Your Script ID from developer.sirius.menu — enables analytics, managed keys, and script hosting
+
+   ConfigurationSaving = {
+      Enabled = true,
+      FolderName = nil, -- Create a custom folder for your hub/game
+      FileName = "Big Hub"
+   },
+
+   Discord = {
+      Enabled = false, -- Prompt the user to join your Discord server if their executor supports it
+      Invite = "noinvitelink", -- The Discord invite code, do not include Discord.gg/. E.g. Discord.gg/ABCD would be ABCD
+      RememberJoins = true -- Set this to false to make them join the Discord every time they load it up
+   },
+
+   KeySystem = false, -- Set this to true to use our key system
+   KeySettings = {
+      Title = "Untitled",
+      Subtitle = "Key System",
+      Note = "No method of obtaining the key is provided", -- Use this to tell the user how to get a key
+      FileName = "Key", -- It is recommended to use something unique, as other scripts using Rayfield may overwrite your key file
+      SaveKey = true, -- The user's key will be saved, but if you change the key, they will be unable to use your script
+      GrabKeyFromSite = false, -- If this is true, set Key below to the RAW site you would like Rayfield to get the key from
+      Key = {"Hello"} -- List of keys that the system will accept, can be RAW file links (pastebin, github, etc.) or simple strings ("hello", "key22")
+   }
+})
+
+local Tab = Window:CreateTab("goon", 11527812194) -- Title, Image
+
+local Section = Tab:CreateSection("Even worse goon")
+
+local Divider = Tab:CreateDivider()
+
+Tab:CreateToggle({
+    Name = "Secret",
+    CurrentValue = toggles.Secret,
+    Flag = "Secret",
+    Callback = function(Value)
+        toggles.Secret = Value
+    end,
+})
+
+Tab:CreateToggle({
+    Name = "Legendary",
+    CurrentValue = toggles.Legendary,
+    Flag = "Legendary",
+    Callback = function(Value)
+        toggles.Legendary = Value
+    end,
+})
+
+Tab:CreateToggle({
+    Name = "Mythic",
+    CurrentValue = toggles.Mythic,
+    Flag = "Mythic",
+    Callback = function(Value)
+        toggles.Mythic = Value
+    end,
+})
+
+local function getModelRarity(model)
+    local nameLower = string.lower(model.Name)
+    
+    for rarity, _ in pairs(toggles) do
+        if string.find(nameLower, string.lower(rarity)) then
+            return rarity
+        end
+    end
+    
+    for _, child in pairs(model:GetDescendants()) do
+        if child:IsA("TextLabel") or child:IsA("TextBox") then
+            local textLower = string.lower(child.Text)
+            for rarity, _ in pairs(toggles) do
+                if string.find(textLower, string.lower(rarity)) then
+                    return rarity
+                end
+            end
+        end
+    end
+    
+    return nil
+end
+
+function updateHighlights()
+    local char = LocalPlayer.Character
+    
+    for _, obj in pairs(Workspace:GetDescendants()) do
+        if obj:IsA("Model") and obj:FindFirstChild("HumanoidRootPart") and obj ~= char then
+            local highlight = obj:FindFirstChild("LCC_Highlight")
+            local rarity = getModelRarity(obj)
+            
+            -- Проверяем высоту объекта по оси Y
+            local isLowEnough = false
+            if obj.HumanoidRootPart.Position.Y <= MAX_HEIGHT then
+                isLowEnough = true
+            end
+
+             
+            if rarity and toggles[rarity] and isLowEnough then
+                if not highlight then
+                    highlight = Instance.new("Highlight")
+                    highlight.Name = "LCC_Highlight"
+                    highlight.Parent = obj
+                end
+highlight.FillColor = colors[rarity]
+                highlight.OutlineColor = colors[rarity]
+                highlight.FillTransparency = 0.4
+                highlight.OutlineTransparency = 0
+            else
+                if highlight then highlight:Destroy() end
+            end
+        end
+    end
+end
+
+
+task.spawn(function()
+    while true do
+        task.wait(1.5)
+        updateHighlights()
+    end
+end)
+
+print("reloaded!")
+
+local Tab2 = Window:CreateTab("HUB", 4483362458) -- Title, Image
+
+local Section = Tab2:CreateSection("GOONER")
+
+local Divider = Tab2:CreateDivider()
+
+local Button = Tab2:CreateButton({
+   Name = "Infinite Yield",
+   Callback = function()
+   loadstring(game:HttpGet('https://raw.githubusercontent.com/EdgeIY/infiniteyield/master/source'))()
+   -- The function that takes place when the button is pressed
+   end,
+})
+
+local Button = Tab2:CreateButton({
+   Name = "Auto Clicker",
+   Callback = function()
+loadstring(game:HttpGet('https://raw.githubusercontent.com/yuriitard-alt/CLICKER/refs/heads/main/clikerd'))()
+   -- The function that takes place when the button is pressed
+   end,
+})
+
+local Button = Tab2:CreateButton({
+   Name = "Instant-E",
+   Callback = function()
+   loadstring(game:HttpGet('https://raw.githubusercontent.com/yuriitard-alt/CLICKER/refs/heads/main/InstantE'))()
+   -- The function that takes place when the button is pressed
+   end,
+})
+
+local Button = Tab2:CreateButton({
+   Name = "ZOOOOOM",
+   Callback = function()
+   loadstring(game:HttpGet('https://raw.githubusercontent.com/yuriitard-alt/CLICKER/refs/heads/main/zooooooooom'))()
+   -- The function that takes place when the button is pressed
+   end,
+})
+
