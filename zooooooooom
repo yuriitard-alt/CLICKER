@@ -1,29 +1,27 @@
 local Players = game:GetService("Players")
-local player = Players:FindFirstChild("6kGrixfy")
+local player = Players.LocalPlayer
 
-if not player then
-    return
-end
-
-local function applyBoost()
-    local tool = player.Backpack:FindFirstChild("ZoomCoil")
-    if tool then
+local function setBoost(tool)
+    if tool and tool.Name == "ZoomCoil" then
         tool:SetAttribute("Boost", 4)
     end
 end
 
--- Apply immediately
+local function applyBoost()
+    setBoost(player.Backpack:FindFirstChild("ZoomCoil"))
+
+    if player.Character then
+        setBoost(player.Character:FindFirstChild("ZoomCoil"))
+    end
+end
+
 applyBoost()
 
--- Apply after every respawn
-player.CharacterAdded:Connect(function()
-    task.wait(0.5) -- Give the Backpack time to receive tools
+player.CharacterAdded:Connect(function(character)
+    task.wait(0.5)
     applyBoost()
+
+    character.ChildAdded:Connect(setBoost)
 end)
 
--- Also apply if the tool is added later
-player.Backpack.ChildAdded:Connect(function(child)
-    if child.Name == "ZoomCoil" then
-        child:SetAttribute("Boost", 4)
-    end
-end)
+player.Backpack.ChildAdded:Connect(setBoost)
